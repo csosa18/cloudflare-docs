@@ -123,7 +123,9 @@ export default class extends WorkerEntrypoint<Env> {
 		if (response.status === 404) {
 			const section = new URL(response.url).pathname.split("/").at(1);
 
-			if (!section) return response;
+			// Guard against unexpected characters in the section segment before
+			// using it to construct a fetch path.
+			if (!section || !/^[\w-]+$/.test(section)) return response;
 
 			const notFoundResponse = await this.env.ASSETS.fetch(
 				`http://fakehost/${section}/404/`,
